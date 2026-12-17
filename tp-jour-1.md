@@ -7,7 +7,7 @@ L'Alliance rebelle a besoin d'un outil pour **préparer ses missions**. Une miss
 Pendant trois jours, vous construisez cette application, un jour après l'autre :
 
 | Jour | L'application sait… |
-|---|---|
+-|---|---|
 | **1** | créer des missions **valides**, en mémoire |
 | 2 | exposer ses données au travers d'une API REST |
 | 3 | conserver ses missions dans un fichier, et lire les vaisseaux depuis SWAPI |

@@ -57,8 +57,7 @@ public class MissionService {
             }
         }
 
-        // L'id est généré ici, pas par le stockage : il reste le même quel que soit le stockage utilisé
-        Mission mission = new Mission(UUID.randomUUID(), nom, planete, vaisseau, equipage);
+         Mission mission = new Mission(UUID.randomUUID(), nom, planete, vaisseau, equipage);
         return missionRepository.save(mission);
     }
 
