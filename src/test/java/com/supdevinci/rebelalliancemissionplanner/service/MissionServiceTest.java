@@ -9,9 +9,11 @@ import java.util.UUID;
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsAtteinteException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepositoryInMemory;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositoryInMemory;
@@ -125,6 +127,30 @@ class MissionServiceTest {
         // Then
         assertEquals("Le vaisseau Millennium Falcon est déjà engagé sur la mission \"Évacuer Hoth\"", erreur.getMessage());
         assertEquals(List.of(premiere), missionService.lister());
+    }
+
+    @Test
+    void terminer_missionPlanifiee_libereSonVaisseau() {
+        // Given
+        Mission premiere = missionService.creer("Évacuer Hoth", HOTH, MILLENNIUM_FALCON, List.of(14));
+
+        // When
+        Mission terminee = missionService.terminer(premiere.id());
+        Mission seconde = missionService.creer("Secourir Leia", 2, MILLENNIUM_FALCON, List.of(13));
+
+        // Then
+        assertEquals(StatutMission.TERMINEE, terminee.statut());
+        assertEquals(StatutMission.PLANIFIEE, seconde.statut());
+    }
+
+    @Test
+    void terminer_missionDejaTerminee_leveMissionDejaTerminee() {
+        // Given
+        Mission mission = missionService.creer("Évacuer Hoth", HOTH, MILLENNIUM_FALCON, List.of(14));
+        missionService.terminer(mission.id());
+
+        // When / Then
+        assertThrows(MissionDejaTermineeException.class, () -> missionService.terminer(mission.id()));
     }
 
     @Test
