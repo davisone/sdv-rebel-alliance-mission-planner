@@ -34,3 +34,39 @@ GET http://localhost:8080/api/missions/{{missionId}}
 
 ### Lister les missions
 GET http://localhost:8080/api/missions
+
+### Erreur 409 : le Falcon est déjà engagé sur la mission créée plus haut (R3)
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{
+  "nom": "Seconde mission du Falcon",
+  "planeteId": 4,
+  "vaisseauId": 10,
+  "equipageIds": [14]
+}
+
+### Erreur 422 : un X-wing n'emporte que son pilote (R2)
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{
+  "nom": "Raid sur Yavin",
+  "planeteId": 4,
+  "vaisseauId": 12,
+  "equipageIds": [1, 5]
+}
+
+### Erreur 400 : nom vide
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{
+  "nom": "",
+  "planeteId": 4,
+  "vaisseauId": 12,
+  "equipageIds": [1]
+}
+
+### Erreur 404 : mission inconnue
+GET http://localhost:8080/api/missions/00000000-0000-0000-0000-000000000000

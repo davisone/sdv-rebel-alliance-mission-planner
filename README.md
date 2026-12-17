@@ -66,4 +66,18 @@ Location: /api/missions/c29d9548-7260-4e74-a9e7-94042c67f770
 
 Toutes les requêtes sont dans `api.http`, à exécuter depuis IntelliJ.
 
-Pour l'instant, une mission invalide ou un identifiant inconnu répond 500 : la traduction des erreurs en codes HTTP arrive avec la partie B.
+### Erreurs
+
+Un seul gestionnaire (`ErreursApi`, `@RestControllerAdvice`) traduit les exceptions en codes HTTP. Le corps suit le format standard `ProblemDetail` :
+
+```
+{"detail":"Planète 99 introuvable","status":404,"title":"Not Found"}
+```
+
+| Cas | Code |
+|---|---|
+| Corps invalide : nom vide, équipage vide, id absent, JSON illisible | 400 |
+| Planète, vaisseau, personnage ou mission inconnus | 404 |
+| Vaisseau déjà engagé sur une autre mission (R3) | 409 |
+| Équipage trop nombreux pour le vaisseau (R2) | 422 |
+| Erreur inattendue : message neutre au client, détail et trace dans les logs | 500 |
