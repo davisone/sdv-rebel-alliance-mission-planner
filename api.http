@@ -1,0 +1,36 @@
+### Lister les vaisseaux
+GET http://localhost:8080/api/vaisseaux
+
+### Détail d'un vaisseau
+GET http://localhost:8080/api/vaisseaux/10
+
+### Lister les planètes
+GET http://localhost:8080/api/planetes
+
+### Détail d'une planète
+GET http://localhost:8080/api/planetes/4
+
+### Lister les personnages
+GET http://localhost:8080/api/personnages
+
+### Détail d'un personnage
+GET http://localhost:8080/api/personnages/14
+
+### Créer une mission : 201 + en-tête Location (l'id renvoyé est gardé pour la requête suivante)
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{
+  "nom": "Évacuer Hoth",
+  "planeteId": 4,
+  "vaisseauId": 10,
+  "equipageIds": [14, 13]
+}
+
+> {% client.global.set("missionId", response.body.id); %}
+
+### Consulter la mission créée : planète, vaisseau et équipage en noms
+GET http://localhost:8080/api/missions/{{missionId}}
+
+### Lister les missions
+GET http://localhost:8080/api/missions

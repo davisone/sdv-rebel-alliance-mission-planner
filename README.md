@@ -32,3 +32,38 @@ Les identifiants sont ceux de [SWAPI](https://swapi.dev). Les implémentations s
 > Les noms des classes, des attributs, des méthodes et des packages **ne sont pas imposés** : renommez, déplacez, complétez librement.
 
 Tout le reste (missions, règles métier, API, persistance, client SWAPI) est à écrire.
+
+## API REST (jour 2)
+
+Une fois l'application lancée, la documentation générée est sur http://localhost:8080/swagger-ui.html (chaque route s'y teste avec « Try it out »).
+
+| Verbe | URL | Réponse |
+|---|---|---|
+| `GET` | `/api/vaisseaux` | 200, `{"vaisseaux": [...]}` |
+| `GET` | `/api/vaisseaux/{id}` | 200, un vaisseau |
+| `GET` | `/api/planetes` | 200, `{"planetes": [...]}` |
+| `GET` | `/api/planetes/{id}` | 200, une planète |
+| `GET` | `/api/personnages` | 200, `{"personnages": [...]}` |
+| `GET` | `/api/personnages/{id}` | 200, un personnage |
+| `POST` | `/api/missions` | 201, la mission créée, son adresse dans l'en-tête `Location` |
+| `GET` | `/api/missions` | 200, `{"missions": [...]}` |
+| `GET` | `/api/missions/{id}` | 200, la mission avec les noms de la planète, du vaisseau et de l'équipage |
+
+Exemple de création :
+
+```bash
+curl -i -X POST http://localhost:8080/api/missions \
+  -H "Content-Type: application/json" \
+  -d '{"nom": "Évacuer Hoth", "planeteId": 4, "vaisseauId": 10, "equipageIds": [14, 13]}'
+```
+
+```
+HTTP/1.1 201
+Location: /api/missions/c29d9548-7260-4e74-a9e7-94042c67f770
+
+{"id":"c29d9548-...","nom":"Évacuer Hoth","planete":"Hoth","vaisseau":"Millennium Falcon","equipage":["Han Solo","Chewbacca"]}
+```
+
+Toutes les requêtes sont dans `api.http`, à exécuter depuis IntelliJ.
+
+Pour l'instant, une mission invalide ou un identifiant inconnu répond 500 : la traduction des erreurs en codes HTTP arrive avec la partie B.
