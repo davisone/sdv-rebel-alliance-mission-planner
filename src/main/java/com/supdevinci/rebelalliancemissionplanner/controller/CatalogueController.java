@@ -9,6 +9,7 @@ import com.supdevinci.rebelalliancemissionplanner.controller.dto.VaisseauRespons
 import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -39,5 +40,20 @@ public class CatalogueController {
     public ListePersonnagesResponse personnages() {
         return new ListePersonnagesResponse(
                 catalogueService.listerPersonnages().stream().map(PersonnageResponse::from).toList());
+    }
+
+    @GetMapping("/vaisseaux/{id}")
+    public VaisseauResponse vaisseau(@PathVariable int id) {
+        return VaisseauResponse.from(catalogueService.trouverVaisseau(id));
+    }
+
+    @GetMapping("/planetes/{id}")
+    public PlaneteResponse planete(@PathVariable int id) {
+        return PlaneteResponse.from(catalogueService.trouverPlanete(id));
+    }
+
+    @GetMapping("/personnages/{id}")
+    public PersonnageResponse personnage(@PathVariable int id) {
+        return PersonnageResponse.from(catalogueService.trouverPersonnage(id));
     }
 }

@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.service;
 
 import java.util.List;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
@@ -36,5 +37,20 @@ public class CatalogueService {
 
     public List<Personnage> listerPersonnages() {
         return personnageRepository.findAll();
+    }
+
+    public Vaisseau trouverVaisseau(int id) {
+        return vaisseauRepository.findById(id)
+                .orElseThrow(() -> new ElementIntrouvableException("Vaisseau", id));
+    }
+
+    public Planete trouverPlanete(int id) {
+        return planeteRepository.findById(id)
+                .orElseThrow(() -> new ElementIntrouvableException("Planète", id));
+    }
+
+    public Personnage trouverPersonnage(int id) {
+        return personnageRepository.findById(id)
+                .orElseThrow(() -> new ElementIntrouvableException("Personnage", id));
     }
 }
