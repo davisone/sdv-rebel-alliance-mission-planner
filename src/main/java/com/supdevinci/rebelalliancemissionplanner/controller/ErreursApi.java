@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsAtteinteException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 
@@ -42,6 +43,16 @@ public class ErreursApi extends ResponseEntityExceptionHandler {
     @ExceptionHandler(MissionDejaTermineeException.class)
     public ProblemDetail missionDejaTerminee(MissionDejaTermineeException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    // 409 : l'Alliance a déjà atteint son nombre de missions en cours (R6).
+    // La limite est aussi renvoyée dans un champ à part, lisible par un programme
+    @ExceptionHandler(LimiteMissionsAtteinteException.class)
+    public ProblemDetail limiteMissionsAtteinte(LimiteMissionsAtteinteException e) {
+        LOG.warn("Création refusée : limite de {} missions en cours atteinte", e.getLimite());
+        ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+        probleme.setProperty("limite", e.getLimite());
+        return probleme;
     }
 
     // Filet de sécurité : le détail et la cause dans les logs, un message neutre au client

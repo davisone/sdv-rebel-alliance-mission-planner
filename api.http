@@ -87,3 +87,27 @@ Content-Type: application/json
   "vaisseauId": 10,
   "equipageIds": [14]
 }
+
+### R6 : remplir les 4 places (Falcon pris au-dessus, puis X-wing, transport, Étoile de la Mort)
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{ "nom": "Patrouille Yavin", "planeteId": 4, "vaisseauId": 12, "equipageIds": [1] }
+
+###
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{ "nom": "Ravitaillement", "planeteId": 4, "vaisseauId": 17, "equipageIds": [5] }
+
+###
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{ "nom": "Infiltration", "planeteId": 4, "vaisseauId": 9, "equipageIds": [13] }
+
+### Erreur 409 : déjà 4 missions en cours (R6), la limite est dans le champ "limite"
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{ "nom": "Mission de trop", "planeteId": 4, "vaisseauId": 10, "equipageIds": [14] }

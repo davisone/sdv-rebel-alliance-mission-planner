@@ -80,5 +80,6 @@ Un seul gestionnaire (`ErreursApi`, `@RestControllerAdvice`) traduit les excepti
 | Corps invalide : nom vide, équipage vide, id absent, JSON illisible | 400 |
 | Planète, vaisseau, personnage ou mission inconnus | 404 |
 | Vaisseau déjà engagé sur une mission non terminée (R3), mission déjà terminée (R5) | 409 |
+| Déjà 4 missions en cours (R6) : la limite est aussi dans le champ `limite` de la réponse | 409 |
 | Équipage trop nombreux pour le vaisseau (R2) | 422 |
 | Erreur inattendue : message neutre au client, détail et trace dans les logs | 500 |

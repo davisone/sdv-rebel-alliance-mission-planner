@@ -9,3 +9,8 @@ logging:
   level:
     root: INFO
     com.supdevinci.rebelalliancemissionplanner: DEBUG
+
+# R6 : nombre maximal de missions non terminées (surchargeable par ALLIANCE_MISSIONS_LIMITE_EN_COURS)
+alliance:
+  missions:
+    limite-en-cours: 4

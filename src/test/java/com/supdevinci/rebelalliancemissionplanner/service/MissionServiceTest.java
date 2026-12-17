@@ -8,6 +8,7 @@ import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsAtteinteException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
@@ -26,6 +27,7 @@ class MissionServiceTest {
 
     private static final int HOTH = 4;
     private static final int MILLENNIUM_FALCON = 10;
+    private static final int LIMITE_MISSIONS_EN_COURS = 4;
 
     private PersonnageRepository personnageRepository;
     private MissionService missionService;
@@ -35,7 +37,7 @@ class MissionServiceTest {
         // Objets créés à la main, sans Spring : chaque test repart d'un stockage de missions vide
         personnageRepository = new PersonnageRepositoryInMemory();
         missionService = new MissionService(new PlaneteRepositoryInMemory(), new VaisseauRepositoryInMemory(),
-                personnageRepository, new MissionRepositoryInMemory());
+                personnageRepository, new MissionRepositoryInMemory(), LIMITE_MISSIONS_EN_COURS);
     }
 
     @Test
@@ -123,5 +125,38 @@ class MissionServiceTest {
         // Then
         assertEquals("Le vaisseau Millennium Falcon est déjà engagé sur la mission \"Évacuer Hoth\"", erreur.getMessage());
         assertEquals(List.of(premiere), missionService.lister());
+    }
+
+    @Test
+    void creer_limiteDeMissionsEnCoursAtteinte_leveLimiteMissionsAtteinte() {
+        // Given : 4 missions en cours, une par vaisseau du catalogue
+        missionService.creer("Mission 1", HOTH, MILLENNIUM_FALCON, List.of(14));
+        missionService.creer("Mission 2", HOTH, 12, List.of(1));
+        missionService.creer("Mission 3", HOTH, 17, List.of(5));
+        missionService.creer("Mission 4", HOTH, 9, List.of(13));
+
+        // When
+        LimiteMissionsAtteinteException erreur = assertThrows(LimiteMissionsAtteinteException.class,
+                () -> missionService.creer("Mission 5", HOTH, MILLENNIUM_FALCON, List.of(14)));
+
+        // Then : l'appelant connaît le nombre de missions autorisé, et rien n'a été enregistré
+        assertEquals(LIMITE_MISSIONS_EN_COURS, erreur.getLimite());
+        assertEquals(LIMITE_MISSIONS_EN_COURS, missionService.lister().size());
+    }
+
+    @Test
+    void creer_apresAvoirTermineUneMission_redevientPossible() {
+        // Given : la limite est atteinte, puis une mission se termine
+        Mission premiere = missionService.creer("Mission 1", HOTH, MILLENNIUM_FALCON, List.of(14));
+        missionService.creer("Mission 2", HOTH, 12, List.of(1));
+        missionService.creer("Mission 3", HOTH, 17, List.of(5));
+        missionService.creer("Mission 4", HOTH, 9, List.of(13));
+        missionService.terminer(premiere.id());
+
+        // When : une mission terminée ne compte plus dans la limite (et libère le Falcon)
+        Mission nouvelle = missionService.creer("Mission 5", HOTH, MILLENNIUM_FALCON, List.of(14));
+
+        // Then
+        assertEquals(nouvelle, missionService.trouver(nouvelle.id()));
     }
 }

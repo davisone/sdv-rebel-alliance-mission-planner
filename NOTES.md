@@ -27,3 +27,14 @@ Le statut est un enum `StatutMission` plutôt qu'un `String` : une faute de frap
 `Mission` est un record, donc immuable : terminer crée une copie avec le nouveau statut (`avecStatut`), que `save` enregistre à la place de l'ancienne puisque l'id est le même.
 
 **Règle modifiée :** R3 devient « un vaisseau ne peut pas être engagé sur deux missions **non terminées** ». Une mission terminée libère son vaisseau.
+
+## 5. Limiter le nombre de missions (R6, jour 2)
+
+L'Alliance ne mène pas plus de 4 missions **non terminées** à la fois : une mission terminée libère sa place, comme elle libère son vaisseau (R5).
+Au-delà, `LimiteMissionsAtteinteException` est traduite en **409** : la demande est correcte, mais elle entre en conflit avec l'état actuel des missions, comme R3.
+L'appelant est averti du nombre autorisé dans le message, et dans un champ `limite` du `ProblemDetail`, lisible par un programme sans analyser le texte.
+
+La limite n'est pas écrite en dur : elle vient de `application.yml` (`alliance.missions.limite-en-cours`), lue avec `@Value`, et se surcharge sans recompiler avec la variable d'environnement `ALLIANCE_MISSIONS_LIMITE_EN_COURS`.
+R6 est vérifiée **avant** R3 : la limite vaut pour toute l'Alliance, quel que soit le vaisseau demandé. C'est d'ailleurs nécessaire avec le catalogue actuel, qui ne compte que 4 vaisseaux : sans cet ordre, une 5e mission serait toujours refusée par R3 et R6 ne se déclencherait jamais.
+
+**Test modifié :** le constructeur de `MissionService` reçoit la limite ; `MissionServiceTest` la passe à la main (4), sans autre changement des tests d'hier.
