@@ -15,10 +15,14 @@ import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepositor
 import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class MissionService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(MissionService.class);
 
     private final PlaneteRepository planeteRepository;
     private final VaisseauRepository vaisseauRepository;
@@ -59,7 +63,9 @@ public class MissionService {
 
         // L'id est généré ici, pas par le stockage : il reste le même quel que soit le stockage utilisé
         Mission mission = new Mission(UUID.randomUUID(), nom, planete, vaisseau, equipage);
-        return missionRepository.save(mission);
+        Mission creee = missionRepository.save(mission);
+        LOG.info("Mission {} créée", creee.id());
+        return creee;
     }
 
     public Mission trouver(UUID id) {

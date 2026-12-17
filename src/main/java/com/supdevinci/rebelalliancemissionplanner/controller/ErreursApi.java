@@ -1,0 +1,46 @@
+package com.supdevinci.rebelalliancemissionplanner.controller;
+
+import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+// Un seul endroit traduit les exceptions en codes HTTP, pour tous les contrôleurs.
+// ResponseEntityExceptionHandler garde les réponses de Spring (400, 404, 405...) :
+// sans lui, le filet Exception plus bas les transformerait en 500.
+@RestControllerAdvice
+public class ErreursApi extends ResponseEntityExceptionHandler {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ErreursApi.class);
+
+    @ExceptionHandler(ElementIntrouvableException.class)
+    public ProblemDetail introuvable(ElementIntrouvableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    // 422 : requête bien formée, refusée par une règle métier (R2)
+    @ExceptionHandler(EquipageTropNombreuxException.class)
+    public ProblemDetail equipageTropNombreux(EquipageTropNombreuxException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+    }
+
+    // 409 : le vaisseau existe, mais son état (déjà engagé) empêche la mission (R3)
+    @ExceptionHandler(VaisseauDejaEngageException.class)
+    public ProblemDetail vaisseauDejaEngage(VaisseauDejaEngageException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    // Filet de sécurité : le détail et la cause dans les logs, un message neutre au client
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail inattendue(Exception e) {
+        LOG.error("Erreur inattendue", e);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Erreur interne du serveur");
+    }
+}

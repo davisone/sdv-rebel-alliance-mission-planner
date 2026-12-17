@@ -9,6 +9,8 @@ import com.supdevinci.rebelalliancemissionplanner.controller.dto.MissionResponse
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 
+import jakarta.validation.Valid;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,9 +29,9 @@ public class MissionController {
         this.missionService = missionService;
     }
 
-    // @RequestBody : le JSON reçu devient un MissionRequest. Les règles R1 à R3 restent dans le service.
+    // @Valid contrôle le JSON reçu (400 sinon). Les règles R1 à R3 restent dans le service.
     @PostMapping
-    public ResponseEntity<MissionResponse> creer(@RequestBody MissionRequest requete) {
+    public ResponseEntity<MissionResponse> creer(@Valid @RequestBody MissionRequest requete) {
         Mission creee = missionService.creer(
                 requete.nom(), requete.planeteId(), requete.vaisseauId(), requete.equipageIds());
         URI adresse = URI.create("/api/missions/" + creee.id());
