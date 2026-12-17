@@ -48,6 +48,7 @@ Une fois l'application lancée, la documentation générée est sur http://local
 | `POST` | `/api/missions` | 201, la mission créée, son adresse dans l'en-tête `Location` |
 | `GET` | `/api/missions` | 200, `{"missions": [...]}` |
 | `GET` | `/api/missions/{id}` | 200, la mission avec les noms de la planète, du vaisseau et de l'équipage |
+| `POST` | `/api/missions/{id}/terminer` | 200, la mission terminée ; 409 si elle l'est déjà (R5) |
 
 Exemple de création :
 
@@ -61,7 +62,7 @@ curl -i -X POST http://localhost:8080/api/missions \
 HTTP/1.1 201
 Location: /api/missions/c29d9548-7260-4e74-a9e7-94042c67f770
 
-{"id":"c29d9548-...","nom":"Évacuer Hoth","planete":"Hoth","vaisseau":"Millennium Falcon","equipage":["Han Solo","Chewbacca"]}
+{"id":"c29d9548-...","nom":"Évacuer Hoth","planete":"Hoth","vaisseau":"Millennium Falcon","equipage":["Han Solo","Chewbacca"],"statut":"PLANIFIEE"}
 ```
 
 Toutes les requêtes sont dans `api.http`, à exécuter depuis IntelliJ.
@@ -78,6 +79,6 @@ Un seul gestionnaire (`ErreursApi`, `@RestControllerAdvice`) traduit les excepti
 |---|---|
 | Corps invalide : nom vide, équipage vide, id absent, JSON illisible | 400 |
 | Planète, vaisseau, personnage ou mission inconnus | 404 |
-| Vaisseau déjà engagé sur une autre mission (R3) | 409 |
+| Vaisseau déjà engagé sur une mission non terminée (R3), mission déjà terminée (R5) | 409 |
 | Équipage trop nombreux pour le vaisseau (R2) | 422 |
 | Erreur inattendue : message neutre au client, détail et trace dans les logs | 500 |

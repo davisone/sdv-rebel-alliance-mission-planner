@@ -19,3 +19,11 @@ Un objet qui la contient : `GET /api/missions` renvoie `{"missions": [...]}`, et
 Avec un tableau nu, ajouter un total ou une pagination obligerait à changer la racine du JSON, de tableau en objet : tous les clients existants casseraient.
 Avec l'enveloppe, il suffit d'ajouter un champ à côté de la liste, par exemple `{"total": 42, "page": 1, "missions": [...]}`. Ajouter un champ reste compatible, les anciens clients l'ignorent.
 Le même choix est appliqué aux listes du catalogue, pour que toute l'API se lise de la même façon.
+
+## 4. Terminer une mission (R5, jour 2)
+
+Une mission créée est `PLANIFIEE` ; l'action `POST /api/missions/{id}/terminer` la passe à `TERMINEE`. La terminer une seconde fois lève `MissionDejaTermineeException` (409).
+Le statut est un enum `StatutMission` plutôt qu'un `String` : une faute de frappe ne compile pas, et le cycle de vie complet (bonus) n'aura qu'à ajouter des valeurs.
+`Mission` est un record, donc immuable : terminer crée une copie avec le nouveau statut (`avecStatut`), que `save` enregistre à la place de l'ancienne puisque l'id est le même.
+
+**Règle modifiée :** R3 devient « un vaisseau ne peut pas être engagé sur deux missions **non terminées** ». Une mission terminée libère son vaisseau.

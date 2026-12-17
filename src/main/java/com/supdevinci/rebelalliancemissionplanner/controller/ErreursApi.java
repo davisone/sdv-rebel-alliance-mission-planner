@@ -2,6 +2,7 @@ package com.supdevinci.rebelalliancemissionplanner.controller;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 
 import org.slf4j.Logger;
@@ -34,6 +35,12 @@ public class ErreursApi extends ResponseEntityExceptionHandler {
     // 409 : le vaisseau existe, mais son état (déjà engagé) empêche la mission (R3)
     @ExceptionHandler(VaisseauDejaEngageException.class)
     public ProblemDetail vaisseauDejaEngage(VaisseauDejaEngageException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
+    }
+
+    // 409 : la mission existe, mais son état (déjà terminée) empêche de la terminer à nouveau (R5)
+    @ExceptionHandler(MissionDejaTermineeException.class)
+    public ProblemDetail missionDejaTerminee(MissionDejaTermineeException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 

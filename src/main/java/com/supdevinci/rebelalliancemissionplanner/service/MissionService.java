@@ -5,10 +5,12 @@ import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
+import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 import com.supdevinci.rebelalliancemissionplanner.repository.MissionRepository;
 import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
@@ -54,15 +56,16 @@ public class MissionService {
             throw new EquipageTropNombreuxException(vaisseau, equipage.size());
         }
 
-        // R3 : on compare les ids et pas les objets, le vaisseau pourra venir de SWAPI au jour 3
+        // R3 : on compare les ids et pas les objets, le vaisseau pourra venir de SWAPI au jour 3.
+        // Depuis R5, une mission terminée libère son vaisseau : seules les missions non terminées comptent
         for (Mission existante : missionRepository.findAll()) {
-            if (existante.vaisseau().id() == vaisseauId) {
+            if (existante.vaisseau().id() == vaisseauId && existante.statut() != StatutMission.TERMINEE) {
                 throw new VaisseauDejaEngageException(vaisseau, existante);
             }
         }
 
         // L'id est généré ici, pas par le stockage : il reste le même quel que soit le stockage utilisé
-        Mission mission = new Mission(UUID.randomUUID(), nom, planete, vaisseau, equipage);
+        Mission mission = new Mission(UUID.randomUUID(), nom, planete, vaisseau, equipage, StatutMission.PLANIFIEE);
         Mission creee = missionRepository.save(mission);
         LOG.info("Mission {} créée", creee.id());
         return creee;
@@ -71,6 +74,18 @@ public class MissionService {
     public Mission trouver(UUID id) {
         return missionRepository.findById(id)
                 .orElseThrow(() -> new ElementIntrouvableException("Mission", id));
+    }
+
+    // R5 : une mission planifiée peut être terminée, une seule fois
+    public Mission terminer(UUID id) {
+        Mission mission = trouver(id);
+        if (mission.statut() == StatutMission.TERMINEE) {
+            throw new MissionDejaTermineeException(mission);
+        }
+        // Le record est immuable : save remplace l'ancienne version, puisque l'id est le même
+        Mission terminee = missionRepository.save(mission.avecStatut(StatutMission.TERMINEE));
+        LOG.info("Mission {} terminée", id);
+        return terminee;
     }
 
     public List<Mission> lister() {

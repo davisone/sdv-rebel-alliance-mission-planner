@@ -44,6 +44,12 @@ public class MissionController {
         return MissionResponse.from(missionService.trouver(id));
     }
 
+    // R5 : terminer est une action (POST), pas une modification libre du statut par le client
+    @PostMapping("/{id}/terminer")
+    public MissionResponse terminer(@PathVariable UUID id) {
+        return MissionResponse.from(missionService.terminer(id));
+    }
+
     @GetMapping
     public ListeMissionsResponse lister() {
         return new ListeMissionsResponse(missionService.lister().stream().map(MissionResponse::from).toList());

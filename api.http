@@ -70,3 +70,20 @@ Content-Type: application/json
 
 ### Erreur 404 : mission inconnue
 GET http://localhost:8080/api/missions/00000000-0000-0000-0000-000000000000
+
+### Terminer la mission créée (R5) : 200, statut TERMINEE
+POST http://localhost:8080/api/missions/{{missionId}}/terminer
+
+### Erreur 409 : la mission est déjà terminée (R5)
+POST http://localhost:8080/api/missions/{{missionId}}/terminer
+
+### Réengager le Falcon : 201, la mission terminée l'a libéré (R3)
+POST http://localhost:8080/api/missions
+Content-Type: application/json
+
+{
+  "nom": "Retour sur Hoth",
+  "planeteId": 4,
+  "vaisseauId": 10,
+  "equipageIds": [14]
+}

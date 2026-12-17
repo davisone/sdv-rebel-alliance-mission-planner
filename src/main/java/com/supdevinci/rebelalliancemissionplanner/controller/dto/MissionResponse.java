@@ -5,9 +5,11 @@ import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
+import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 
 // Aplatie : on renvoie les noms, pas les objets du modèle
-public record MissionResponse(UUID id, String nom, String planete, String vaisseau, List<String> equipage) {
+public record MissionResponse(UUID id, String nom, String planete, String vaisseau, List<String> equipage,
+        StatutMission statut) {
 
     public static MissionResponse from(Mission mission) {
         return new MissionResponse(
@@ -15,6 +17,7 @@ public record MissionResponse(UUID id, String nom, String planete, String vaisse
                 mission.nom(),
                 mission.planete().nom(),
                 mission.vaisseau().nom(),
-                mission.equipage().stream().map(Personnage::nom).toList());
+                mission.equipage().stream().map(Personnage::nom).toList(),
+                mission.statut());
     }
 }
