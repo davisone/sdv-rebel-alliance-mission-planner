@@ -38,3 +38,21 @@ La limite n'est pas écrite en dur : elle vient de `application.yml` (`alliance.
 R6 est vérifiée **avant** R3 : la limite vaut pour toute l'Alliance, quel que soit le vaisseau demandé. C'est d'ailleurs nécessaire avec le catalogue actuel, qui ne compte que 4 vaisseaux : sans cet ordre, une 5e mission serait toujours refusée par R3 et R6 ne se déclencherait jamais.
 
 **Test modifié :** le constructeur de `MissionService` reçoit la limite ; `MissionServiceTest` la passe à la main (4), sans autre changement des tests d'hier.
+
+## 6. Pourquoi 409 pour un vaisseau déjà engagé, et 422 pour un équipage trop nombreux ?
+
+Le 422 signale une demande refusée pour elle-même : un équipage de 8 dans le Falcon sera toujours refusé, quel que soit le moment où on la fait.
+Le 409 signale une demande correcte en soi, mais en conflit avec l'état actuel : la même mission sur le Falcon sera acceptée dès que la mission qui l'occupe sera terminée.
+Pour la même raison, une mission déjà terminée (R5) et la limite de missions en cours (R6) répondent 409 : la limite se libère quand une mission se termine.
+
+## 7. Pourquoi une action « terminer » plutôt qu'une modification du statut par le client ?
+
+Avec un `PUT` ou un `PATCH` sur le statut, le client pourrait écrire n'importe quel statut, par exemple repasser une mission terminée en planifiée et réengager un vaisseau déjà pris.
+Avec l'action `POST /api/missions/{id}/terminer`, c'est le service qui décide si la transition est permise et qui la fait. La règle reste à un seul endroit, côté serveur.
+Ajouter les autres transitions du bonus (démarrer, annuler, échouer) se fera de la même façon, une action par transition.
+
+## 8. Les tests `@SpringBootTest` partagent le même contexte : comment c'est géré ?
+
+Le scénario complet (catalogue, création, terminer, réengager le vaisseau) est un seul test de `MissionScenarioTest`, dans l'ordre : les étapes s'enchaînent dans la même méthode.
+La classe porte `@DirtiesContext` : Spring jette son contexte après elle, donc les missions qu'elle crée ne sont pas visibles par les autres tests.
+Les règles elles-mêmes sont testées sans Spring dans `MissionServiceTest`, où chaque test repart d'un stockage vide (`@BeforeEach`).
