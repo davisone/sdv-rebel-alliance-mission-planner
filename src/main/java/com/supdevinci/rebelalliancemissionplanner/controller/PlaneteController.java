@@ -1,25 +1,24 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import java.util.List;
-
-import com.supdevinci.rebelalliancemissionplanner.repository.PlaneteRepository;
+import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/planetes")
+@RequestMapping("/api/planetes")
 public class PlaneteController {
 
-    private final PlaneteRepository planeteRepository;
+    private final CatalogueService catalogueService;
 
-    public PlaneteController(PlaneteRepository planeteRepository) {
-        this.planeteRepository = planeteRepository;
+    public PlaneteController(CatalogueService catalogueService) {
+        this.catalogueService = catalogueService;
     }
 
     @GetMapping
-    public List<PlaneteResponse> lister() {
-        return planeteRepository.findAll().stream().map(PlaneteResponse::from).toList();
+    public ListePlanetesResponse lister() {
+        return new ListePlanetesResponse(
+                catalogueService.listerPlanetes().stream().map(PlaneteResponse::from).toList());
     }
 }

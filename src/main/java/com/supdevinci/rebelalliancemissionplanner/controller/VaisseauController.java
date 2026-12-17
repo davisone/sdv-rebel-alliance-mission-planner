@@ -1,27 +1,25 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import java.util.List;
-
-import com.supdevinci.rebelalliancemissionplanner.repository.VaisseauRepository;
+import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// @RestController : chaque méthode renvoie du JSON. Aucune règle métier ici.
+// Couche fine : traduit HTTP vers le service, aucune règle métier ici
 @RestController
-@RequestMapping("/vaisseaux")
+@RequestMapping("/api/vaisseaux")
 public class VaisseauController {
 
-    private final VaisseauRepository vaisseauRepository;
+    private final CatalogueService catalogueService;
 
-    public VaisseauController(VaisseauRepository vaisseauRepository) {
-        this.vaisseauRepository = vaisseauRepository;
+    public VaisseauController(CatalogueService catalogueService) {
+        this.catalogueService = catalogueService;
     }
 
-    // GET /vaisseaux : Spring transforme la liste en tableau JSON
     @GetMapping
-    public List<VaisseauResponse> lister() {
-        return vaisseauRepository.findAll().stream().map(VaisseauResponse::from).toList();
+    public ListeVaisseauxResponse lister() {
+        return new ListeVaisseauxResponse(
+                catalogueService.listerVaisseaux().stream().map(VaisseauResponse::from).toList());
     }
 }

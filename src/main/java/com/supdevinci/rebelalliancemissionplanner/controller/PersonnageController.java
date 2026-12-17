@@ -1,25 +1,24 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
-import java.util.List;
-
-import com.supdevinci.rebelalliancemissionplanner.repository.PersonnageRepository;
+import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/personnages")
+@RequestMapping("/api/personnages")
 public class PersonnageController {
 
-    private final PersonnageRepository personnageRepository;
+    private final CatalogueService catalogueService;
 
-    public PersonnageController(PersonnageRepository personnageRepository) {
-        this.personnageRepository = personnageRepository;
+    public PersonnageController(CatalogueService catalogueService) {
+        this.catalogueService = catalogueService;
     }
 
     @GetMapping
-    public List<PersonnageResponse> lister() {
-        return personnageRepository.findAll().stream().map(PersonnageResponse::from).toList();
+    public ListePersonnagesResponse lister() {
+        return new ListePersonnagesResponse(
+                catalogueService.listerPersonnages().stream().map(PersonnageResponse::from).toList());
     }
 }
