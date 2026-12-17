@@ -1,5 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.ListeVaisseauxResponse;
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.VaisseauResponse;
 import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 
 import org.springframework.web.bind.annotation.GetMapping;

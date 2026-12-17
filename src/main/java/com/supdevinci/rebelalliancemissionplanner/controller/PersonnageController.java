@@ -1,5 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.controller;
 
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.ListePersonnagesResponse;
+import com.supdevinci.rebelalliancemissionplanner.controller.dto.PersonnageResponse;
 import com.supdevinci.rebelalliancemissionplanner.service.CatalogueService;
 
 import org.springframework.web.bind.annotation.GetMapping;
