@@ -6,4 +6,4 @@ public abstract class MissionException extends RuntimeException {
     protected MissionException(String message) {
         super(message);
     }
-}
+    protected MissionException(String message, Throwable cause) {super(message, cause);}}

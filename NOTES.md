@@ -69,3 +69,19 @@ Limites :
 Le modèle directement : le fichier contient des `Mission` complètes (le vaisseau, la planète et l'équipage y sont recopiés), dans un petit record `FichierMissions` qui forme la clé `missions`. C'est le plus simple.
 La contrepartie : le format du fichier dépend du modèle. Si on renomme un champ de `Mission` (par exemple `nom` en `titre`), les anciens fichiers contiennent encore `nom` : le mapper de Spring ignore ce champ inconnu et `titre` reste à `null`. La donnée est perdue sans erreur visible.
 Un objet dédié, avec seulement des identifiants (`vaisseauId`, `planeteId`, `equipageIds`), séparerait le fichier du modèle et éviterait de recopier le catalogue, au prix d'une relecture qui va chercher chaque élément dans le catalogue.
+
+## 11. Ce qui pose problème dans les données de SWAPI (jour 3)
+
+- Pas de champ `id` : l'identifiant est caché dans l'URL (`https://swapi.dev/api/starships/10/`). On prend le dernier morceau.
+- Les nombres sont des textes, parfois avec un séparateur de milliers : `"843,342"` pour l'Étoile de la mort. On retire les virgules avant de convertir.
+- La capacité peut être inconnue : `"n/a"` (Star Destroyer) ou `"unknown"`. Décision : le vaisseau est **exclu** du catalogue, avec une ligne de log. Inventer une capacité (0 ou autre) fausserait la règle R2.
+- Les noms des champs sont en anglais (`name`, `passengers`) et la liste est dans une page (`results`, `next`) : seule la première page est lue.
+
+Ces trois décisions sont prises à un seul endroit : la méthode `versModele` de `VaisseauRepositorySwapi`.
+
+## 12. Où est la conversion SWAPI vers le modèle ? (jour 3)
+
+Dans `VaisseauRepositorySwapi`, la seule classe qui connaît SWAPI. Elle a ses propres objets pour la réponse (`PageSwapi`, `VaisseauSwapi`, tout en texte) et les convertit en `Vaisseau`, notre modèle. Le service et les contrôleurs ne voient que des `Vaisseau` et n'ont pas changé.
+Une panne de SWAPI devient `SwapiIndisponibleException` (503), qui garde la cause pour les logs mais ne donne pas l'URL au client. Elle reste distincte de `ElementIntrouvableException` (404).
+Si demain les vaisseaux venaient d'un fichier local, on écrirait une troisième implémentation de `VaisseauRepository` et une nouvelle valeur pour `alliance.vaisseaux.source`. Rien d'autre ne bougerait.
+Limite connue : chaque appel interroge SWAPI, donc créer une mission envoie une requête (`findById` relit la page). Un cache gardé quelques minutes l'éviterait.

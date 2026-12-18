@@ -5,12 +5,15 @@ import java.util.Optional;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
 // Fourni par le starter. Les noms (classes, attributs, méthodes, packages) ne sont pas imposés :
 // renommez, déplacez, complétez ce dont vous avez besoin.
 // Extrait de SWAPI : les identifiants sont ceux de SWAPI.
+// Source par défaut : choisie quand alliance.vaisseaux.source = en-dur, ou si la propriété est absente
 @Repository
+@ConditionalOnProperty(name = "alliance.vaisseaux.source", havingValue = "en-dur", matchIfMissing = true)
 public class VaisseauRepositoryInMemory implements VaisseauRepository {
 
     private static final List<Vaisseau> VAISSEAUX = List.of(

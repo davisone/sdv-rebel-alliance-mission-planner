@@ -4,6 +4,7 @@ import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableEx
 import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.LimiteMissionsAtteinteException;
 import com.supdevinci.rebelalliancemissionplanner.exception.MissionDejaTermineeException;
+import com.supdevinci.rebelalliancemissionplanner.exception.SwapiIndisponibleException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 
 import org.slf4j.Logger;
@@ -53,6 +54,13 @@ public class ErreursApi extends ResponseEntityExceptionHandler {
         ProblemDetail probleme = ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
         probleme.setProperty("limite", e.getLimite());
         return probleme;
+    }
+
+    // 503 : SWAPI ne répond pas. La cause (avec l'URL) va dans les logs, jamais au client
+    @ExceptionHandler(SwapiIndisponibleException.class)
+    public ProblemDetail swapiIndisponible(SwapiIndisponibleException e) {
+        LOG.warn("SWAPI indisponible", e);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     // Filet de sécurité : le détail et la cause dans les logs, un message neutre au client
