@@ -1,6 +1,8 @@
-# Rebel Alliance Mission Planner · Starter
+# Rebel Alliance Mission Planner
 
-Point de départ du TP du module M1. L'énoncé est fourni à part (TP jour 1, 2 et 3).
+TP du module M1 (SUP DE VINCI) : planifier les missions de l'Alliance rebelle, avec une API REST, un stockage fichier et les vaisseaux de SWAPI.
+
+Binôme : Evan Davison et Iliès Djerbi.
 
 ## Technologies
 
@@ -10,16 +12,33 @@ Point de départ du TP du module M1. L'énoncé est fourni à part (TP jour 1, 2
 
 ## Lancer
 
-Depuis IntelliJ IDEA (classe `RebelAllianceMissionPlannerApplication`), ou en ligne de commande :
+Depuis IntelliJ IDEA (classe `RebelAllianceMissionPlannerApplication`), ou en ligne de commande, avec Java 25 :
 
 ```bash
-mvnw.cmd spring-boot:run
-mvnw.cmd clean test
+mvn spring-boot:run      # macOS / Linux, Maven installé
+mvnw.cmd spring-boot:run # Windows, avec le wrapper fourni
 ```
 
-## Ce que le starter fournit
+L'application écoute sur http://localhost:8080. Par défaut, les missions sont enregistrées dans `data/missions.json` et les vaisseaux viennent de SWAPI (voir plus bas pour changer).
 
-Le **catalogue écrit en dur** du jour 1, réparti selon les couches vues en cours :
+## Tests
+
+```bash
+mvn clean test           # ou mvnw.cmd clean test sous Windows
+```
+
+Les tests n'ont pas besoin du réseau : leur configuration (`src/test/resources/application.properties`) garde les missions en mémoire et les vaisseaux en dur.
+
+| Classe | Ce qu'elle teste |
+|---|---|
+| `MissionServiceTest` | les règles R1 à R6, sans Spring |
+| `MissionControllerTest` | les routes et les codes HTTP, avec un service simulé (`@WebMvcTest`) |
+| `MissionIntegrationTest`, `MissionScenarioTest` | l'application complète (`@SpringBootTest`) |
+| `MissionRepositoryFichierTest` | le stockage fichier, dans un dossier temporaire |
+
+## Catalogue
+
+Le starter fournit le **catalogue écrit en dur**, réparti selon les couches vues en cours :
 
 | Type (`model`) | Contrat (`repository`) | Implémentation en dur (`repository`) |
 |---|---|---|
@@ -29,9 +48,7 @@ Le **catalogue écrit en dur** du jour 1, réparti selon les couches vues en cou
 
 Les identifiants sont ceux de [SWAPI](https://swapi.dev). Les implémentations sont des beans Spring (`@Repository`) : il suffit de demander le contrat dans un constructeur.
 
-> Les noms des classes, des attributs, des méthodes et des packages **ne sont pas imposés** : renommez, déplacez, complétez librement.
-
-Tout le reste (missions, règles métier, API, persistance, client SWAPI) est à écrire.
+Au jour 3, les vaisseaux peuvent venir de SWAPI à la place (section « Vaisseaux depuis SWAPI »).
 
 ## API REST (jour 2)
 
@@ -83,6 +100,7 @@ Un seul gestionnaire (`ErreursApi`, `@RestControllerAdvice`) traduit les excepti
 | Déjà 4 missions en cours (R6) : la limite est aussi dans le champ `limite` de la réponse | 409 |
 | Équipage trop nombreux pour le vaisseau (R2) | 422 |
 | Erreur inattendue : message neutre au client, détail et trace dans les logs | 500 |
+| SWAPI injoignable ou trop lent : l'URL de SWAPI n'est pas donnée au client | 503 |
 
 ## Stockage des missions (jour 3)
 
@@ -120,3 +138,24 @@ Un objet avec une seule clé `missions`, qui contient les missions complètes, t
   } ]
 }
 ```
+
+## Vaisseaux depuis SWAPI (jour 3)
+
+La source des vaisseaux se choisit dans `application.yml`, sans recompiler. Les planètes et les personnages restent en dur.
+
+```yaml
+alliance:
+  vaisseaux:
+    source: swapi                  # ou en-dur (valeur par défaut si absente)
+  swapi:
+    url: https://swapi.dev/api     # ou l'adresse d'un clone local de SWAPI
+    delai-connexion: 2s
+    delai-lecture: 3s
+```
+
+| Valeur | Implémentation de `VaisseauRepository` |
+|---|---|
+| `swapi` | `VaisseauRepositorySwapi` : la première page de `/starships/`, lue à chaque appel |
+| `en-dur` | `VaisseauRepositoryInMemory` : les 4 vaisseaux du starter |
+
+Si SWAPI ne répond pas dans les délais, l'API renvoie `503`. Les tests utilisent toujours les vaisseaux en dur et n'appellent jamais SWAPI.

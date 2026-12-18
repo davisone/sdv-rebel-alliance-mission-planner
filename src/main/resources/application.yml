@@ -17,3 +17,11 @@ alliance:
     # Stockage des missions : memoire ou fichier
     stockage: fichier
     fichier: data/missions.json
+  # Source des vaisseaux : swapi ou en-dur
+  vaisseaux:
+    source: swapi
+  # Adresse de SWAPI (ou de son clone local) et délais d'attente avant une réponse 503
+  swapi:
+    url: https://swapi.dev/api
+    delai-connexion: 2s
+    delai-lecture: 3s
