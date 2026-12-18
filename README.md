@@ -83,3 +83,40 @@ Un seul gestionnaire (`ErreursApi`, `@RestControllerAdvice`) traduit les excepti
 | Déjà 4 missions en cours (R6) : la limite est aussi dans le champ `limite` de la réponse | 409 |
 | Équipage trop nombreux pour le vaisseau (R2) | 422 |
 | Erreur inattendue : message neutre au client, détail et trace dans les logs | 500 |
+
+## Stockage des missions (jour 3)
+
+Le stockage se choisit dans `application.yml`, sans recompiler :
+
+```yaml
+alliance:
+  missions:
+    stockage: fichier              # ou memoire (valeur par défaut si absente)
+    fichier: data/missions.json
+```
+
+Chaque valeur peut aussi venir d'une variable d'environnement, par exemple `ALLIANCE_MISSIONS_STOCKAGE=memoire`.
+
+| Valeur | Implémentation de `MissionRepository` |
+|---|---|
+| `memoire` | `MissionRepositoryInMemory` : les missions disparaissent au redémarrage |
+| `fichier` | `MissionRepositoryFichier` : les missions sont relues au démarrage |
+
+Le fichier n'est pas versionné (`data/` est dans `.gitignore`). S'il n'existe pas, l'application démarre avec une liste vide et le crée, avec son dossier, à la première mission.
+
+### Format du fichier
+
+Un objet avec une seule clé `missions`, qui contient les missions complètes, telles que le modèle `Mission` :
+
+```json
+{
+  "missions" : [ {
+    "id" : "f2302b43-9f91-4ea7-a1ef-e1bad9453d33",
+    "nom" : "Sauver Leia",
+    "planete" : { "id" : 4, "nom" : "Hoth" },
+    "vaisseau" : { "id" : 10, "nom" : "Millennium Falcon", "capacitePassagers" : 6 },
+    "equipage" : [ { "id" : 14, "nom" : "Han Solo" } ],
+    "statut" : "PLANIFIEE"
+  } ]
+}
+```

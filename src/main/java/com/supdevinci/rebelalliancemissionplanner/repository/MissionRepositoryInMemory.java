@@ -8,9 +8,13 @@ import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Repository;
 
+// Stockage par défaut : choisi quand alliance.missions.stockage = memoire, ou si la propriété est absente
 @Repository
+// Spring crée cette classe seulement si alliance.missions.stockage a la bonne valeur dans application.yml
+@ConditionalOnProperty(name = "alliance.missions.stockage", havingValue = "memoire", matchIfMissing = true)
 public class MissionRepositoryInMemory implements MissionRepository {
 
     // LinkedHashMap garde l'ordre d'insertion : la liste sort dans l'ordre de création
