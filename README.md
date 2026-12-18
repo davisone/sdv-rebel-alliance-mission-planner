@@ -35,6 +35,7 @@ Les tests n'ont pas besoin du réseau : leur configuration (`src/test/resources/
 | `MissionControllerTest` | les routes et les codes HTTP, avec un service simulé (`@WebMvcTest`) |
 | `MissionIntegrationTest`, `MissionScenarioTest` | l'application complète (`@SpringBootTest`) |
 | `MissionRepositoryFichierTest` | le stockage fichier, dans un dossier temporaire |
+| `VaisseauRepositorySwapiTest` | la conversion des données SWAPI et le cas SWAPI injoignable, sans réseau |
 
 ## Catalogue
 
