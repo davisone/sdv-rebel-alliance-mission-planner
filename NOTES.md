@@ -56,3 +56,16 @@ Ajouter les autres transitions du bonus (démarrer, annuler, échouer) se fera d
 Le scénario complet (catalogue, création, terminer, réengager le vaisseau) est un seul test de `MissionScenarioTest`, dans l'ordre : les étapes s'enchaînent dans la même méthode.
 La classe porte `@DirtiesContext` : Spring jette son contexte après elle, donc les missions qu'elle crée ne sont pas visibles par les autres tests.
 Les règles elles-mêmes sont testées sans Spring dans `MissionServiceTest`, où chaque test repart d'un stockage vide (`@BeforeEach`).
+
+## 9. Le stockage fichier relit-il le fichier à chaque opération ? (jour 3)
+
+Non. `MissionRepositoryFichier` lit le fichier une seule fois, au démarrage, et garde une copie en mémoire. Les lectures (`findById`, `findAll`) se font sur cette copie ; chaque `save` met la copie à jour puis réécrit tout le fichier.
+Limites :
+- Deux instances en même temps : chacune a sa copie et réécrit tout le fichier, donc la dernière qui écrit efface les missions de l'autre.
+- Arrêt brutal pendant l'écriture : le fichier peut rester à moitié écrit, et l'application ne redémarre plus. On l'éviterait en écrivant dans un fichier temporaire puis en le renommant.
+
+## 10. Le modèle sérialisé directement, ou un objet dédié au fichier ? (jour 3)
+
+Le modèle directement : le fichier contient des `Mission` complètes (le vaisseau, la planète et l'équipage y sont recopiés), dans un petit record `FichierMissions` qui forme la clé `missions`. C'est le plus simple.
+La contrepartie : le format du fichier dépend du modèle. Si on renomme un champ de `Mission` (par exemple `nom` en `titre`), les anciens fichiers contiennent encore `nom` : le mapper de Spring ignore ce champ inconnu et `titre` reste à `null`. La donnée est perdue sans erreur visible.
+Un objet dédié, avec seulement des identifiants (`vaisseauId`, `planeteId`, `equipageIds`), séparerait le fichier du modèle et éviterait de recopier le catalogue, au prix d'une relecture qui va chercher chaque élément dans le catalogue.

@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 
-// Au jour 3, une implémentation fichier remplacera celle en mémoire sans toucher au service
+// Deux implémentations (mémoire, fichier) : application.yml choisit, le service ne change pas
 public interface MissionRepository {
 
     Mission save(Mission mission);
