@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.supdevinci.rebelalliancemissionplanner.exception.ElementIntrouvableException;
+import com.supdevinci.rebelalliancemissionplanner.exception.EquipageTropNombreuxException;
 import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
@@ -92,6 +93,21 @@ class MissionControllerTest {
                                 {"nom": "Seconde mission", "planeteId": 4, "vaisseauId": 10, "equipageIds": [14]}
                                 """))
                 .andExpect(status().isConflict());
+    }
+
+    @Test
+    void creer_equipageTropNombreux_renvoie422() throws Exception {
+        // Given : le service refuse l'équipage (R2)
+        when(service.creer(anyString(), anyInt(), anyInt(), anyList()))
+                .thenThrow(new EquipageTropNombreuxException(falcon, 8));
+
+        // When / Then : ErreursApi traduit le refus en 422
+        mockMvc.perform(post("/api/missions")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"nom": "Trop de monde", "planeteId": 4, "vaisseauId": 10, "equipageIds": [1, 2, 3, 4, 5, 9, 10, 11]}
+                                """))
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Test

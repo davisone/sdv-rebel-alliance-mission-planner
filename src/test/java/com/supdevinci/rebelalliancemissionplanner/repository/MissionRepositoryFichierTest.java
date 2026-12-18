@@ -1,6 +1,7 @@
 package com.supdevinci.rebelalliancemissionplanner.repository;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -8,11 +9,13 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.UUID;
 
+import com.supdevinci.rebelalliancemissionplanner.exception.VaisseauDejaEngageException;
 import com.supdevinci.rebelalliancemissionplanner.model.Mission;
 import com.supdevinci.rebelalliancemissionplanner.model.Personnage;
 import com.supdevinci.rebelalliancemissionplanner.model.Planete;
 import com.supdevinci.rebelalliancemissionplanner.model.StatutMission;
 import com.supdevinci.rebelalliancemissionplanner.model.Vaisseau;
+import com.supdevinci.rebelalliancemissionplanner.service.MissionService;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -56,5 +59,19 @@ class MissionRepositoryFichierTest {
 
         // Then
         assertEquals(List.of(mission), apresRedemarrage.findAll());
+    }
+
+    @Test
+    void redemarrage_unVaisseauEngageLeResteApres() {
+        // Given : le Falcon engagé sur une mission, puis un redémarrage
+        Path fichier = dossierTemporaire.resolve("missions.json");
+        new MissionRepositoryFichier(fichier, mapper).save(mission);
+        MissionService serviceApresRedemarrage = new MissionService(new PlaneteRepositoryInMemory(),
+                new VaisseauRepositoryInMemory(), new PersonnageRepositoryInMemory(),
+                new MissionRepositoryFichier(fichier, mapper), 4);
+
+        // When / Then : R3 refuse une seconde mission sur le Falcon
+        assertThrows(VaisseauDejaEngageException.class,
+                () -> serviceApresRedemarrage.creer("Seconde mission", 4, 10, List.of(13)));
     }
 }
