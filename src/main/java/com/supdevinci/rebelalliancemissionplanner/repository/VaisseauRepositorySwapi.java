@@ -63,7 +63,7 @@ public class VaisseauRepositorySwapi implements VaisseauRepository {
     // Seul endroit qui décide quoi faire des données SWAPI.
     // L'id est le dernier morceau de l'URL (.../starships/10/), "843,342" devient 843342,
     // et un vaisseau à la capacité inconnue ("n/a", "unknown") est exclu du catalogue.
-    private Optional<Vaisseau> versModele(VaisseauSwapi swapi) {
+    Optional<Vaisseau> versModele(VaisseauSwapi swapi) {
         String[] morceaux = swapi.url().split("/");
         int id = Integer.parseInt(morceaux[morceaux.length - 1]);
         try {
