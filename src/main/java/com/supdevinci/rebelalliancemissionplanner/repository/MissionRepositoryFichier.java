@@ -4,9 +4,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,7 +18,7 @@ import org.springframework.stereotype.Repository;
 import tools.jackson.databind.json.JsonMapper;
 
 // Choisi quand alliance.missions.stockage = fichier.
-// Le fichier est lu une fois au démarrage, puis la copie en mémoire est réécrite en entier à chaque save.
+// Pas de copie en mémoire : chaque méthode lit le fichier JSON, et save le réécrit en entier.
 @Repository
 // Spring crée cette classe seulement si alliance.missions.stockage a la bonne valeur dans application.yml
 @ConditionalOnProperty(name = "alliance.missions.stockage", havingValue = "fichier")
@@ -29,38 +28,45 @@ public class MissionRepositoryFichier implements MissionRepository {
     record FichierMissions(List<Mission> missions) {
     }
 
-    private final Map<UUID, Mission> missions = new LinkedHashMap<>();
     private final Path fichier;
     private final JsonMapper mapper;
 
     public MissionRepositoryFichier(@Value("${alliance.missions.fichier}") Path fichier, JsonMapper mapper) {
         this.fichier = fichier;
         this.mapper = mapper;
-        // Fichier absent au premier lancement : on part d'une liste vide
-        if (Files.exists(fichier)) {
-            mapper.readValue(fichier.toFile(), FichierMissions.class).missions()
-                    .forEach(mission -> missions.put(mission.id(), mission));
-        }
     }
 
     @Override
     public Mission save(Mission mission) {
-        missions.put(mission.id(), mission);
-        ecrire();
+        List<Mission> missions = new ArrayList<>(lire());
+        // Une mission déjà connue est remplacée
+        missions.removeIf(m -> m.id().equals(mission.id()));
+        missions.add(mission);
+        ecrire(missions);
         return mission;
     }
 
     @Override
     public Optional<Mission> findById(UUID id) {
-        return Optional.ofNullable(missions.get(id));
+        return lire().stream()
+                .filter(mission -> mission.id().equals(id))
+                .findFirst();
     }
 
     @Override
     public List<Mission> findAll() {
-        return List.copyOf(missions.values());
+        return lire();
     }
 
-    private void ecrire() {
+    private List<Mission> lire() {
+        // Fichier absent au premier lancement : aucune mission
+        if (!Files.exists(fichier)) {
+            return List.of();
+        }
+        return mapper.readValue(fichier.toFile(), FichierMissions.class).missions();
+    }
+
+    private void ecrire(List<Mission> missions) {
         try {
             Path dossier = fichier.toAbsolutePath().getParent();
             Files.createDirectories(dossier);
@@ -68,6 +74,6 @@ public class MissionRepositoryFichier implements MissionRepository {
             throw new UncheckedIOException(e);
         }
         mapper.writerWithDefaultPrettyPrinter()
-                .writeValue(fichier.toFile(), new FichierMissions(List.copyOf(missions.values())));
+                .writeValue(fichier.toFile(), new FichierMissions(missions));
     }
 }
